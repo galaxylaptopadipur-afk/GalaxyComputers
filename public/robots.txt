@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /customer/
+
+Sitemap: https://galaxycomputers.example.com/sitemap.xml
