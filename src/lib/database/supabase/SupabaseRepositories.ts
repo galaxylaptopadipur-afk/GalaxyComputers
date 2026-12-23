@@ -416,7 +416,17 @@ export class SupabaseCategoryRepository implements ICategoryRepository {
 export class SupabaseEnquiryRepository implements IEnquiryRepository {
   async create(enquiry: Omit<Enquiry, 'id' | 'createdAt' | 'updatedAt' | 'status' | 'internalNotes'>): Promise<Enquiry> {
     if (!isSupabaseConfigured) throw new Error('Supabase is not configured.');
-    const { data, error } = await supabase
+
+    // Attach authenticated user ID automatically if logged in (so they can view their own enquiries)
+    let customerUserId = enquiry.customerUserId || null;
+    if (!customerUserId) {
+      const { data: authData } = await supabase.auth.getUser();
+      customerUserId = authData?.user?.id || null;
+    }
+
+    // Do NOT chain .select() here: PostgreSQL INSERT...RETURNING checks SELECT RLS,
+    // which intentionally blocks anonymous visitors from reading enquiries.
+    const { error } = await supabase
       .from('enquiries')
       .insert([
         {
@@ -429,29 +439,28 @@ export class SupabaseEnquiryRepository implements IEnquiryRepository {
           service_type: enquiry.serviceType || null,
           description: enquiry.description,
           preferred_contact_method: enquiry.preferredContactMethod,
-          customer_user_id: enquiry.customerUserId || null,
+          customer_user_id: customerUserId,
           status: 'new',
         },
-      ])
-      .select()
-      .single();
+      ]);
     if (error) throw new Error(error.message);
+
+    const now = new Date().toISOString();
     return {
-      id: data.id,
-      enquiryType: data.enquiry_type,
-      productId: data.product_id,
-      customerName: data.customer_name,
-      customerPhone: data.customer_phone,
-      customerEmail: data.customer_email,
-      areaLocation: data.area_location,
-      serviceType: data.service_type,
-      description: data.description,
-      preferredContactMethod: data.preferred_contact_method,
-      status: data.status,
-      internalNotes: data.internal_notes,
-      customerUserId: data.customer_user_id,
-      createdAt: data.created_at,
-      updatedAt: data.updated_at,
+      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `enq-${Date.now()}`,
+      enquiryType: enquiry.enquiryType,
+      productId: enquiry.productId,
+      customerName: enquiry.customerName,
+      customerPhone: enquiry.customerPhone,
+      customerEmail: enquiry.customerEmail,
+      areaLocation: enquiry.areaLocation,
+      serviceType: enquiry.serviceType,
+      description: enquiry.description,
+      preferredContactMethod: enquiry.preferredContactMethod,
+      status: 'new',
+      customerUserId: customerUserId || undefined,
+      createdAt: now,
+      updatedAt: now,
     };
   }
 
@@ -633,7 +642,8 @@ export class SupabaseReviewRepository implements IReviewRepository {
 
   async submit(review: Omit<Review, 'id' | 'createdAt' | 'updatedAt' | 'status' | 'ownerResponse' | 'ownerResponseBy' | 'ownerResponseAt'>): Promise<Review> {
     if (!isSupabaseConfigured) throw new Error('Supabase is not configured.');
-    const { data, error } = await supabase
+    // Do NOT chain .select() here: pending reviews are intentionally hidden from public SELECT RLS.
+    const { error } = await supabase
       .from('reviews')
       .insert([
         {
@@ -643,19 +653,19 @@ export class SupabaseReviewRepository implements IReviewRepository {
           customer_email: review.customerEmail || null,
           status: 'pending',
         },
-      ])
-      .select()
-      .single();
+      ]);
     if (error) throw new Error(error.message);
+
+    const now = new Date().toISOString();
     return {
-      id: data.id,
-      customerName: data.customer_name,
-      rating: data.rating,
-      reviewText: data.review_text,
-      customerEmail: data.customer_email,
-      status: data.status,
-      createdAt: data.created_at,
-      updatedAt: data.updated_at,
+      id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `rev-${Date.now()}`,
+      customerName: review.customerName,
+      rating: review.rating,
+      reviewText: review.reviewText,
+      customerEmail: review.customerEmail,
+      status: 'pending',
+      createdAt: now,
+      updatedAt: now,
     };
   }
 
