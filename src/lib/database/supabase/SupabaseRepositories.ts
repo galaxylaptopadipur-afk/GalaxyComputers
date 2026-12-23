@@ -743,6 +743,28 @@ export class SupabaseCustomerAccessRepository implements ICustomerAccessReposito
     return Boolean(data && data.length > 0);
   }
 
+  async requestAccess(email: string, userId: string, notes?: string): Promise<void> {
+    if (!isSupabaseConfigured) return;
+    const normalizedEmail = email.toLowerCase().trim();
+    // Do not overwrite an existing authorization or revocation; only create a pending request if none exists.
+    const { data: existing } = await supabase
+      .from('customer_price_authorizations')
+      .select('id')
+      .ilike('customer_email', normalizedEmail)
+      .limit(1);
+
+    if (existing && existing.length > 0) return;
+
+    await supabase.from('customer_price_authorizations').insert([
+      {
+        customer_email: normalizedEmail,
+        user_id: userId,
+        is_authorized: false,
+        notes: notes || 'Requested access via Client Portal',
+      },
+    ]);
+  }
+
   async grantAccess(email: string, notes?: string, grantedBy?: string): Promise<CustomerPriceAuthorization> {
     if (!isSupabaseConfigured) throw new Error('Supabase is not configured.');
     const now = new Date().toISOString();

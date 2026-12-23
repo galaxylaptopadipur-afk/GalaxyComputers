@@ -31,7 +31,10 @@ STABLE
 AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.customer_price_authorizations
-    WHERE user_id = auth.uid()
+    WHERE (
+      user_id = auth.uid() OR
+      lower(customer_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    )
       AND is_authorized = true
       AND revoked_at IS NULL
   );
@@ -254,7 +257,17 @@ CREATE POLICY "Admins can manage price authorizations"
 
 CREATE POLICY "Customers can view own authorization status"
   ON public.customer_price_authorizations FOR SELECT
-  USING (auth.uid() IS NOT NULL AND user_id = auth.uid());
+  USING (auth.uid() IS NOT NULL AND (user_id = auth.uid() OR lower(customer_email) = lower(coalesce(auth.jwt() ->> 'email', ''))));
+
+-- Authenticated customers can submit a pending authorization request (is_authorized MUST be false)
+CREATE POLICY "Customers can request pending price authorization"
+  ON public.customer_price_authorizations FOR INSERT
+  WITH CHECK (
+    auth.uid() IS NOT NULL AND
+    user_id = auth.uid() AND
+    is_authorized = false AND
+    revoked_at IS NULL
+  );
 
 -- ADMINISTRATORS
 ALTER TABLE public.administrators ENABLE ROW LEVEL SECURITY;

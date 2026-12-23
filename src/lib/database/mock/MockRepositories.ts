@@ -491,6 +491,23 @@ export class MockCustomerAccessRepository implements ICustomerAccessRepository {
     return Boolean(item && !item.revokedAt);
   }
 
+  async requestAccess(email: string, userId: string, notes?: string): Promise<void> {
+    const normalized = email.toLowerCase().trim();
+    const existing = authorizationsStore.find((a) => a.customerEmail.toLowerCase() === normalized);
+    if (existing) return;
+
+    const now = new Date().toISOString();
+    authorizationsStore.unshift({
+      id: `auth-${Date.now()}`,
+      customerEmail: normalized,
+      userId,
+      isAuthorized: false,
+      notes: notes || 'Requested access via Client Portal',
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
   async grantAccess(email: string, notes?: string, grantedBy?: string): Promise<CustomerPriceAuthorization> {
     const existing = authorizationsStore.find((a) => a.customerEmail.toLowerCase() === email.toLowerCase());
     const now = new Date().toISOString();

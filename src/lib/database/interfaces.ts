@@ -83,6 +83,7 @@ export interface IReviewRepository {
 export interface ICustomerAccessRepository {
   listAuthorizations(): Promise<CustomerPriceAuthorization[]>;
   checkStatus(email: string, userId?: string): Promise<boolean>;
+  requestAccess(email: string, userId: string, notes?: string): Promise<void>;
   grantAccess(email: string, notes?: string, grantedBy?: string): Promise<CustomerPriceAuthorization>;
   revokeAccess(id: string): Promise<boolean>;
 }

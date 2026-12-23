@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/AuthContext';
+import { customerAccessRepository } from '@/lib/database/repositories';
+import { authService } from '@/lib/auth/authService';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Lock, UserCheck, ArrowRight, ShieldCheck, Cpu } from 'lucide-react';
+import { Lock, UserCheck, ShieldCheck } from 'lucide-react';
 
 export const CustomerLoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -17,34 +19,55 @@ export const CustomerLoginPage: React.FC = () => {
   const navigate = useNavigate();
 
   // If already logged in, redirect to account
-  if (user) {
-    navigate('/customer/account');
-  }
+  useEffect(() => {
+    if (user) {
+      navigate('/customer/account', { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!email) {
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
       setError('Please provide a valid email address.');
+      return;
+    }
+    if (!password || password.length < 6) {
+      setError('Password must be at least 6 characters.');
       return;
     }
 
     setIsSubmitting(true);
     try {
       if (isRegistering) {
-        const res = await signUp(email, password || 'client123456', displayName);
+        const res = await signUp(trimmedEmail, password, displayName.trim() || undefined);
         if (!res.success) {
           setError(res.error || 'Failed to register account.');
           return;
         }
       } else {
-        const res = await signIn(email, password || 'client123456');
+        const res = await signIn(trimmedEmail, password);
         if (!res.success) {
           setError(res.error || 'Invalid credentials or login failed.');
           return;
         }
       }
-      navigate('/customer/account');
+
+      // Ensure a pending authorization request appears in Admin -> Price Authorizations
+      const currentUser = await authService.getCurrentUser();
+      if (currentUser?.id) {
+        await customerAccessRepository.requestAccess(
+          trimmedEmail,
+          currentUser.id,
+          displayName.trim()
+            ? `Client registration: ${displayName.trim()}`
+            : 'Requested via Client Portal login'
+        );
+      }
+
+      navigate('/customer/account', { replace: true });
     } catch (err: any) {
       setError(err.message || 'An error occurred during authentication.');
     } finally {
@@ -53,10 +76,21 @@ export const CustomerLoginPage: React.FC = () => {
   };
 
   const handleQuickDemoLogin = async (authorized: boolean) => {
+    setError('');
     setIsSubmitting(true);
-    const demoEmail = authorized ? 'anil.shah@shippingcompany.in' : 'newclient@gandhidham.in';
-    await signIn(demoEmail, 'client123456');
-    navigate('/customer/account');
+    try {
+      const demoEmail = authorized ? 'anil.shah@shippingcompany.in' : 'newclient@gandhidham.in';
+      const res = await signIn(demoEmail, 'client123456');
+      if (!res.success) {
+        setError(res.error || 'Sign in failed.');
+        return;
+      }
+      navigate('/customer/account', { replace: true });
+    } catch (err: any) {
+      setError(err.message || 'Sign in failed.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -99,6 +133,7 @@ export const CustomerLoginPage: React.FC = () => {
               placeholder="e.g. client@business.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
               required
             />
 
@@ -108,7 +143,7 @@ export const CustomerLoginPage: React.FC = () => {
               placeholder="At least 6 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              hint="Demo default: client123456"
+              autoComplete={isRegistering ? 'new-password' : 'current-password'}
               required
             />
 
@@ -126,7 +161,10 @@ export const CustomerLoginPage: React.FC = () => {
           <div className="text-center pt-2">
             <button
               type="button"
-              onClick={() => setIsRegistering(!isRegistering)}
+              onClick={() => {
+                setError('');
+                setIsRegistering(!isRegistering);
+              }}
               className="text-xs text-brand-600 hover:text-brand-700 font-semibold"
             >
               {isRegistering
@@ -135,10 +173,10 @@ export const CustomerLoginPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Quick Demo Switcher for Testing Price Visibility */}
+          {/* Quick Access Buttons */}
           <div className="pt-6 border-t border-slate-100 space-y-3">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
-              Testing & Demo Access Buttons
+              Quick Client Access
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Button

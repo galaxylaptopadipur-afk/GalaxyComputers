@@ -171,10 +171,15 @@ export const AdminCustomersPage: React.FC = () => {
                           <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-600" />
                           Price Access Active
                         </span>
-                      ) : (
+                      ) : auth.revokedAt ? (
                         <span className="inline-flex items-center text-[11px] font-bold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
                           <ShieldAlert className="w-3.5 h-3.5 mr-1 text-rose-600" />
                           Access Revoked
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
+                          <Clock className="w-3.5 h-3.5 mr-1 text-amber-600" />
+                          Pending Approval
                         </span>
                       )}
                     </td>
@@ -209,7 +214,7 @@ export const AdminCustomersPage: React.FC = () => {
                           onClick={() => handleRestore(auth.customerEmail)}
                           className="text-xs text-emerald-700 border-emerald-300 hover:bg-emerald-50"
                         >
-                          Restore Access
+                          {auth.revokedAt ? 'Restore Access' : 'Approve Access'}
                         </Button>
                       )}
                     </td>
