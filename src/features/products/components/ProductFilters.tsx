@@ -20,7 +20,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
   onReset,
 }) => {
   const hasActiveFilters = Boolean(
-    filter.search || filter.categoryId || filter.brand || filter.availability || filter.sortBy
+    filter.search ||
+      filter.categoryId ||
+      filter.brand ||
+      filter.availability ||
+      (filter.sortBy && filter.sortBy !== 'newest')
   );
 
   return (

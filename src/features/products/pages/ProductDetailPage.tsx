@@ -88,7 +88,7 @@ export const ProductDetailPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
       {/* Breadcrumb Navigation */}
-      <nav className="flex items-center space-x-2 text-xs text-slate-500">
+      <nav className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
         <Link to="/" className="hover:text-brand-600 transition-colors">
           Home
         </Link>

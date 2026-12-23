@@ -57,7 +57,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {isLoading && <Loader2 className="w-4 h-4 animate-spin text-current" />}
         {!isLoading && leftIcon}
-        <span>{children}</span>
+        <span className="inline-flex items-center justify-center">{children}</span>
         {!isLoading && rightIcon}
       </button>
     );

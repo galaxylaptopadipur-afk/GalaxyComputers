@@ -136,12 +136,29 @@ CREATE POLICY "Only admins can delete categories"
   ON public.categories FOR DELETE
   USING (public.is_active_admin());
 
+-- Check if a product is published without exposing the base products table directly
+CREATE OR REPLACE FUNCTION public.is_product_published(p_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.products
+    WHERE id = p_id
+      AND publication_status = 'published'
+  );
+$$;
+
 -- PRODUCTS
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public can view published products"
+-- Restrict direct SELECT on base products table to active admins only.
+-- Public visitors and customers MUST query products_public_view, which masks restricted/hidden prices to NULL.
+CREATE POLICY "Only admins can directly view products table"
   ON public.products FOR SELECT
-  USING (publication_status = 'published' OR public.is_active_admin());
+  USING (public.is_active_admin());
 
 CREATE POLICY "Only admins can insert products"
   ON public.products FOR INSERT
@@ -162,11 +179,7 @@ ALTER TABLE public.product_images ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Public can view images for visible products"
   ON public.product_images FOR SELECT
   USING (
-    EXISTS (
-      SELECT 1 FROM public.products p
-      WHERE p.id = product_images.product_id
-        AND (p.publication_status = 'published' OR public.is_active_admin())
-    )
+    public.is_product_published(product_images.product_id) OR public.is_active_admin()
   );
 
 CREATE POLICY "Only admins can insert product images"

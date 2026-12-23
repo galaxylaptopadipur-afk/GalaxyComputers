@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import type { BusinessContactSettings, OperatingHoursSettings } from '@/types';
 import { businessSettingsRepository } from '@/lib/database/repositories';
+import { useAuth } from '@/features/auth/context/AuthContext';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { LoadingSpinner } from '@/components/feedback/LoadingSpinner';
-import { Save, CheckCircle2, Building, Clock, MapPin } from 'lucide-react';
+import { Save, CheckCircle2, Building, Clock, MapPin, KeyRound } from 'lucide-react';
 
 export const AdminSettingsPage: React.FC = () => {
   const [contact, setContact] = useState<BusinessContactSettings>({
@@ -34,6 +35,15 @@ export const AdminSettingsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // Password Change State
+  const { changePassword } = useAuth();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
 
   useEffect(() => {
     async function loadSettings() {
@@ -246,6 +256,110 @@ export const AdminSettingsPage: React.FC = () => {
         <div className="flex justify-end pt-4">
           <Button type="submit" variant="primary" size="lg" isLoading={isSaving}>
             Save All Settings
+          </Button>
+        </div>
+      </form>
+
+      {/* Security & Password Change Card */}
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setPasswordError('');
+          setPasswordSuccess('');
+
+          if (!currentPassword) {
+            setPasswordError('Please enter your current password.');
+            return;
+          }
+          if (newPassword.length < 6) {
+            setPasswordError('New password must be at least 6 characters.');
+            return;
+          }
+          if (newPassword !== confirmPassword) {
+            setPasswordError('New password and confirmation do not match.');
+            return;
+          }
+
+          setIsChangingPassword(true);
+          try {
+            const res = await changePassword(currentPassword, newPassword);
+            if (!res.success) {
+              setPasswordError(res.error || 'Failed to update password.');
+              return;
+            }
+            setPasswordSuccess('Administrator password updated successfully.');
+            setCurrentPassword('');
+            setNewPassword('');
+            setConfirmPassword('');
+          } catch (err: any) {
+            setPasswordError(err.message || 'Failed to update password.');
+          } finally {
+            setIsChangingPassword(false);
+          }
+        }}
+        className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs space-y-4"
+      >
+        <div className="flex items-center space-x-2 text-brand-600 font-bold text-xs uppercase tracking-wider">
+          <KeyRound className="w-4 h-4" />
+          <span>Administrator Security & Password</span>
+        </div>
+
+        <p className="text-xs text-slate-500">
+          Update your administrator login password. Choose a strong password of at least 6 characters.
+        </p>
+
+        {passwordError && (
+          <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200">
+            {passwordError}
+          </div>
+        )}
+
+        {passwordSuccess && (
+          <div className="p-3 bg-emerald-50 text-emerald-800 text-xs rounded-xl border border-emerald-200 flex items-center space-x-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+            <span>{passwordSuccess}</span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Input
+            label="Current Password"
+            type="password"
+            placeholder="••••••••"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          <Input
+            label="New Password"
+            type="password"
+            placeholder="At least 6 characters"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+          <Input
+            label="Confirm New Password"
+            type="password"
+            placeholder="Repeat new password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <Button
+            type="submit"
+            variant="primary"
+            size="md"
+            isLoading={isChangingPassword}
+            leftIcon={<KeyRound className="w-4 h-4" />}
+          >
+            Update Password
           </Button>
         </div>
       </form>

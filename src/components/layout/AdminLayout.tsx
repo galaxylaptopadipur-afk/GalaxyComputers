@@ -68,6 +68,15 @@ export const AdminLayout: React.FC = () => {
         </button>
       </header>
 
+      {/* Mobile Drawer Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs md:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar for Desktop & Mobile Overlay */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-navy-950 text-slate-300 flex flex-col transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:h-screen ${
@@ -148,7 +157,7 @@ export const AdminLayout: React.FC = () => {
       </aside>
 
       {/* Main Administrative Work Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto h-screen">
+      <div className="flex-1 flex flex-col min-w-0 md:overflow-y-auto md:h-screen">
         <main className="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>

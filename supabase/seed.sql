@@ -23,7 +23,7 @@ INSERT INTO products (
   price, price_visibility, is_featured, specifications
 ) VALUES
 (
-  'p1111111-1111-1111-1111-111111111111',
+  'a1111111-1111-4111-8111-111111111111',
   'Dell Latitude 5420 Business Laptop (Refurbished Grade A)',
   'dell-latitude-5420-refurbished',
   'Dell',
@@ -47,7 +47,7 @@ INSERT INTO products (
   ]'::jsonb
 ),
 (
-  'p2222222-2222-2222-2222-222222222222',
+  'a2222222-2222-4222-8222-222222222222',
   'CP Plus 4MP Guard+ Full-Color Outdoor Bullet CCTV Camera',
   'cp-plus-4mp-outdoor-bullet-camera',
   'CP Plus',
@@ -70,7 +70,7 @@ INSERT INTO products (
   ]'::jsonb
 ),
 (
-  'p3333333-3333-3333-3333-333333333333',
+  'a3333333-3333-4333-8333-333333333333',
   'Hikvision 8-Channel Turbo HD AcuSense DVR System',
   'hikvision-8ch-turbo-hd-dvr',
   'Hikvision',
@@ -92,7 +92,7 @@ INSERT INTO products (
   ]'::jsonb
 ),
 (
-  'p4444444-4444-4444-4444-444444444444',
+  'a4444444-4444-4444-8444-444444444444',
   'Samsung 980 1TB PCIe 3.0 NVMe M.2 Internal SSD',
   'samsung-980-1tb-nvme-ssd',
   'Samsung',
@@ -115,7 +115,7 @@ INSERT INTO products (
   ]'::jsonb
 ),
 (
-  'p5555555-5555-5555-5555-555555555555',
+  'a5555555-5555-4555-8555-555555555555',
   'Crucial 16GB DDR4 3200MHz Desktop RAM Module',
   'crucial-16gb-ddr4-3200mhz-ram',
   'Crucial',
@@ -137,7 +137,7 @@ INSERT INTO products (
   ]'::jsonb
 ),
 (
-  'p6666666-6666-6666-6666-666666666666',
+  'a6666666-6666-4666-8666-666666666666',
   'Dell 65W USB Type-C Original Laptop Power Adapter',
   'dell-65w-usb-c-laptop-charger',
   'Dell',
@@ -159,7 +159,7 @@ INSERT INTO products (
   ]'::jsonb
 ),
 (
-  'p7777777-7777-7777-7777-777777777777',
+  'a7777777-7777-4777-8777-777777777777',
   'TP-Link Archer AX12 Dual-Band Wi-Fi 6 Gigabit Router',
   'tp-link-archer-ax12-wifi6-router',
   'TP-Link',
@@ -182,7 +182,7 @@ INSERT INTO products (
   ]'::jsonb
 ),
 (
-  'p8888888-8888-8888-8888-888888888888',
+  'a8888888-8888-4888-8888-888888888888',
   'Logitech MK270 Wireless Keyboard and Mouse Combo',
   'logitech-mk270-wireless-combo',
   'Logitech',
@@ -204,7 +204,7 @@ INSERT INTO products (
   ]'::jsonb
 ),
 (
-  'p9999999-9999-9999-9999-999999999999',
+  'a9999999-9999-4999-8999-999999999999',
   'Galaxy Custom Gaming / Workstation PC Build Package',
   'galaxy-custom-workstation-pc',
   'Galaxy Custom',
@@ -231,16 +231,16 @@ ON CONFLICT (slug) DO NOTHING;
 INSERT INTO product_images (
   id, product_id, storage_path, public_url, alt_text, display_order, is_primary
 ) VALUES
-  ('img-1', 'p1111111-1111-1111-1111-111111111111', 'products/dell-latitude-1.webp', 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&auto=format&fit=crop&q=80', 'Dell Latitude 5420 Refurbished Laptop Front View', 1, true),
-  ('img-2', 'p1111111-1111-1111-1111-111111111111', 'products/dell-latitude-2.webp', 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&auto=format&fit=crop&q=80', 'Dell Latitude 5420 Keyboard and Screen Details', 2, false),
-  ('img-3', 'p2222222-2222-2222-2222-222222222222', 'products/cp-plus-cctv-1.webp', 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=800&auto=format&fit=crop&q=80', 'CP Plus 4MP Outdoor Bullet CCTV Camera', 1, true),
-  ('img-4', 'p3333333-3333-3333-3333-333333333333', 'products/hikvision-dvr-1.webp', 'https://images.unsplash.com/photo-1544652478-6653e09f18a2?w=800&auto=format&fit=crop&q=80', 'Hikvision 8CH Turbo HD AcuSense DVR', 1, true),
-  ('img-5', 'p4444444-4444-4444-4444-444444444444', 'products/samsung-ssd-1.webp', 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&auto=format&fit=crop&q=80', 'Samsung 980 1TB NVMe M.2 SSD', 1, true),
-  ('img-6', 'p5555555-5555-5555-5555-555555555555', 'products/crucial-ram-1.webp', 'https://images.unsplash.com/photo-1562976540-1502c2145186?w=800&auto=format&fit=crop&q=80', 'Crucial 16GB DDR4 Desktop Memory', 1, true),
-  ('img-7', 'p6666666-6666-6666-6666-666666666666', 'products/dell-charger-1.webp', 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800&auto=format&fit=crop&q=80', 'Dell 65W USB-C Laptop Charger Adapter', 1, true),
-  ('img-8', 'p7777777-7777-7777-7777-777777777777', 'products/tplink-router-1.webp', 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&auto=format&fit=crop&q=80', 'TP-Link Archer AX12 Wi-Fi 6 Router', 1, true),
-  ('img-9', 'p8888888-8888-8888-8888-888888888888', 'products/logitech-combo-1.webp', 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&auto=format&fit=crop&q=80', 'Logitech MK270 Wireless Keyboard and Mouse', 1, true),
-  ('img-10', 'p9999999-9999-9999-9999-999999999999', 'products/custom-pc-1.webp', 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=800&auto=format&fit=crop&q=80', 'Galaxy Custom Gaming and Workstation PC Build', 1, true)
+  ('b0000001-0000-4000-8000-000000000001', 'a1111111-1111-4111-8111-111111111111', 'products/dell-latitude-1.webp', 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800&auto=format&fit=crop&q=80', 'Dell Latitude 5420 Refurbished Laptop Front View', 1, true),
+  ('b0000002-0000-4000-8000-000000000002', 'a1111111-1111-4111-8111-111111111111', 'products/dell-latitude-2.webp', 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&auto=format&fit=crop&q=80', 'Dell Latitude 5420 Keyboard and Screen Details', 2, false),
+  ('b0000003-0000-4000-8000-000000000003', 'a2222222-2222-4222-8222-222222222222', 'products/cp-plus-cctv-1.webp', 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=800&auto=format&fit=crop&q=80', 'CP Plus 4MP Outdoor Bullet CCTV Camera', 1, true),
+  ('b0000004-0000-4000-8000-000000000004', 'a3333333-3333-4333-8333-333333333333', 'products/hikvision-dvr-1.webp', 'https://images.unsplash.com/photo-1544652478-6653e09f18a2?w=800&auto=format&fit=crop&q=80', 'Hikvision 8CH Turbo HD AcuSense DVR', 1, true),
+  ('b0000005-0000-4000-8000-000000000005', 'a4444444-4444-4444-8444-444444444444', 'products/samsung-ssd-1.webp', 'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&auto=format&fit=crop&q=80', 'Samsung 980 1TB NVMe M.2 SSD', 1, true),
+  ('b0000006-0000-4000-8000-000000000006', 'a5555555-5555-4555-8555-555555555555', 'products/crucial-ram-1.webp', 'https://images.unsplash.com/photo-1562976540-1502c2145186?w=800&auto=format&fit=crop&q=80', 'Crucial 16GB DDR4 Desktop Memory', 1, true),
+  ('b0000007-0000-4000-8000-000000000007', 'a6666666-6666-4666-8666-666666666666', 'products/dell-charger-1.webp', 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800&auto=format&fit=crop&q=80', 'Dell 65W USB-C Laptop Charger Adapter', 1, true),
+  ('b0000008-0000-4000-8000-000000000008', 'a7777777-7777-4777-8777-777777777777', 'products/tplink-router-1.webp', 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&auto=format&fit=crop&q=80', 'TP-Link Archer AX12 Wi-Fi 6 Router', 1, true),
+  ('b0000009-0000-4000-8000-000000000009', 'a8888888-8888-4888-8888-888888888888', 'products/logitech-combo-1.webp', 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&auto=format&fit=crop&q=80', 'Logitech MK270 Wireless Keyboard and Mouse', 1, true),
+  ('b0000010-0000-4000-8000-000000000010', 'a9999999-9999-4999-8999-999999999999', 'products/custom-pc-1.webp', 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=800&auto=format&fit=crop&q=80', 'Galaxy Custom Gaming and Workstation PC Build', 1, true)
 ON CONFLICT (id) DO NOTHING;
 
 -- 4. SEED APPROVED REVIEWS WITH OWNER RESPONSES
@@ -248,7 +248,7 @@ INSERT INTO reviews (
   id, customer_name, rating, review_text, customer_email, status, owner_response, owner_response_at
 ) VALUES
 (
-  'r1111111-1111-1111-1111-111111111111',
+  'd1111111-1111-4111-8111-111111111111',
   'Rajesh V. Thacker',
   5,
   'Installed 6 CP Plus CCTV cameras at our timber warehouse in Gandhidham. Installation was clean with proper PVC conduits. Galaxy Computers team came on time and guided our staff on mobile viewing setup.',
@@ -258,7 +258,7 @@ INSERT INTO reviews (
   NOW() - INTERVAL '5 days'
 ),
 (
-  'r2222222-2222-2222-2222-222222222222',
+  'd2222222-2222-4222-8222-222222222222',
   'Pooja Patel',
   5,
   'Purchased a refurbished Dell Latitude laptop for my brother studying in engineering college. The laptop is in scratchless condition with good battery life. Very honest advice given by the shop owner.',
@@ -268,7 +268,7 @@ INSERT INTO reviews (
   NOW() - INTERVAL '12 days'
 ),
 (
-  'r3333333-3333-3333-3333-333333333333',
+  'd3333333-3333-4333-8333-333333333333',
   'Dharmesh Solanki',
   5,
   'Upgraded my desktop with Samsung 1TB SSD and 16GB Crucial RAM. Boot time went from 3 minutes to just 12 seconds! Genuine products and fair pricing in Gandhidham.',

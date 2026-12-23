@@ -113,9 +113,9 @@ export const HomePage: React.FC = () => {
                 className="w-full sm:w-auto"
               >
                 <Button
-                  variant="secondary"
+                  variant="primary"
                   size="lg"
-                  className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 text-white border-transparent"
+                  className="w-full sm:w-auto !bg-emerald-600 hover:!bg-emerald-500 !text-white !border-emerald-500"
                 >
                   <MessageSquare className="w-4 h-4 mr-2" />
                   <span>WhatsApp Enquiries</span>

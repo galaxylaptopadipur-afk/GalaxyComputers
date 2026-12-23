@@ -8,8 +8,9 @@ interface AuthContextType {
   isAdmin: boolean;
   isAuthorizedCustomer: boolean;
   isLoading: boolean;
-  signIn: (email: string, password?: string) => Promise<{ success: boolean; error?: string }>;
+  signIn: (email: string, password?: string) => Promise<{ success: boolean; user?: AuthUser; error?: string }>;
   signUp: (email: string, password?: string, displayName?: string) => Promise<{ success: boolean; error?: string }>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
   signOut: () => Promise<void>;
   refreshPermissions: () => Promise<void>;
 }
@@ -83,7 +84,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(result.user);
     await checkPermissions(result.user);
     setIsLoading(false);
-    return { success: true };
+    return { success: true, user: result.user };
   };
 
   const signUp = async (email: string, password?: string, displayName?: string) => {
@@ -96,7 +97,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(result.user);
     await checkPermissions(result.user);
     setIsLoading(false);
-    return { success: true };
+    return { success: true, user: result.user };
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    return authService.changePassword(currentPassword, newPassword);
   };
 
   const signOut = async () => {
@@ -117,6 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         signIn,
         signUp,
+        changePassword,
         signOut,
         refreshPermissions,
       }}

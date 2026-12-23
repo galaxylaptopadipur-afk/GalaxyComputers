@@ -71,6 +71,36 @@ export class SupabaseAuthService implements IAuthService {
     await supabase.auth.signOut();
   }
 
+  async changePassword(currentPassword: string, newPassword: string): Promise<{ success: boolean; error?: string }> {
+    if (!isSupabaseConfigured) {
+      return { success: false, error: 'Supabase Auth is not configured.' };
+    }
+    if (!newPassword || newPassword.length < 6) {
+      return { success: false, error: 'New password must be at least 6 characters.' };
+    }
+
+    const currentUser = await this.getCurrentUser();
+    if (!currentUser?.email) {
+      return { success: false, error: 'You must be signed in to change your password.' };
+    }
+
+    // Re-verify current password before updating
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+      email: currentUser.email,
+      password: currentPassword,
+    });
+    if (verifyError) {
+      return { success: false, error: 'Current password is incorrect.' };
+    }
+
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  }
+
   onAuthStateChange(callback: (user: AuthUser | null) => void): () => void {
     if (!isSupabaseConfigured) return () => {};
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -108,12 +138,25 @@ export class MockAuthService implements IAuthService {
     }
   }
 
+  private getStoredAdminPassword(): string {
+    try {
+      return localStorage.getItem('gc_mock_admin_password') || 'galaxy_computers';
+    } catch {
+      return 'galaxy_computers';
+    }
+  }
+
+  private isAdminIdentifier(identifier: string): boolean {
+    const normalized = identifier.trim().toLowerCase();
+    return normalized === 'galaxy_computers' || normalized.includes('admin');
+  }
+
   private updateMockContext(user: AuthUser | null) {
     if (!user) {
       setMockAuthContext({ isAdmin: false, isAuthorizedCustomer: false });
       return;
     }
-    const isAdmin = user.email.toLowerCase().includes('admin');
+    const isAdmin = this.isAdminIdentifier(user.email);
     const isAuthorizedCustomer = user.email.toLowerCase().includes('anil.shah') || user.email.toLowerCase().includes('authorized');
     setMockAuthContext({
       isAdmin,
@@ -128,16 +171,25 @@ export class MockAuthService implements IAuthService {
   }
 
   async signIn(email: string, password?: string): Promise<{ user: AuthUser; error?: string }> {
-    const isPasswordValid = !password || password.length >= 6;
-    if (!isPasswordValid) {
-      return { user: { id: '', email }, error: 'Password must be at least 6 characters' };
+    const trimmedIdentifier = email.trim();
+    const isAdmin = this.isAdminIdentifier(trimmedIdentifier);
+
+    if (isAdmin) {
+      const expectedPassword = this.getStoredAdminPassword();
+      if (!password || password !== expectedPassword) {
+        return { user: { id: '', email: trimmedIdentifier }, error: 'Invalid administrator username or password.' };
+      }
+    } else {
+      const isPasswordValid = !password || password.length >= 6;
+      if (!isPasswordValid) {
+        return { user: { id: '', email: trimmedIdentifier }, error: 'Password must be at least 6 characters' };
+      }
     }
 
-    const isAdmin = email.toLowerCase().includes('admin');
     const user: AuthUser = {
       id: isAdmin ? 'u-admin-1' : `u-cust-${Date.now()}`,
-      email,
-      displayName: isAdmin ? 'Galaxy Admin' : email.split('@')[0],
+      email: trimmedIdentifier,
+      displayName: isAdmin ? 'Galaxy Admin' : trimmedIdentifier.split('@')[0],
     };
 
     this.currentUser = user;
@@ -150,6 +202,29 @@ export class MockAuthService implements IAuthService {
     this.updateMockContext(user);
     this.listeners.forEach((cb) => cb(user));
     return { user };
+  }
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<{ success: boolean; error?: string }> {
+    if (!this.currentUser || !this.isAdminIdentifier(this.currentUser.email)) {
+      return { success: false, error: 'You must be signed in as an administrator to change the password.' };
+    }
+
+    const expectedPassword = this.getStoredAdminPassword();
+    if (currentPassword !== expectedPassword) {
+      return { success: false, error: 'Current password is incorrect.' };
+    }
+
+    if (!newPassword || newPassword.length < 6) {
+      return { success: false, error: 'New password must be at least 6 characters.' };
+    }
+
+    try {
+      localStorage.setItem('gc_mock_admin_password', newPassword);
+    } catch {
+      return { success: false, error: 'Failed to save new password.' };
+    }
+
+    return { success: true };
   }
 
   async signUp(email: string, password?: string, displayName?: string): Promise<{ user: AuthUser | null; error?: string }> {

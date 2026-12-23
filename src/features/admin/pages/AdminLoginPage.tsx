@@ -1,45 +1,50 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/AuthContext';
+import { adminRepository } from '@/lib/database/repositories';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Shield, Lock, ArrowLeft, KeyRound } from 'lucide-react';
+import { Shield, ArrowLeft } from 'lucide-react';
 
 export const AdminLoginPage: React.FC = () => {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { signIn, user, isAdmin } = useAuth();
+  const { signIn, signOut, user, isAdmin } = useAuth();
   const navigate = useNavigate();
 
   // If already signed in as admin, redirect to admin console
-  if (user && isAdmin) {
-    navigate('/admin');
-  }
+  useEffect(() => {
+    if (user && isAdmin) {
+      navigate('/admin', { replace: true });
+    }
+  }, [user, isAdmin, navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
-    if (!email) {
-      setError('Please enter your administrator email.');
+    const trimmedUsername = username.trim();
+    if (!trimmedUsername) {
+      setError('Please enter your administrator username or email.');
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const res = await signIn(email, password);
-      if (!res.success) {
+      const res = await signIn(trimmedUsername, password);
+      if (!res.success || !res.user) {
         setError(res.error || 'Authentication failed. Please verify your credentials.');
         return;
       }
 
-      // Check whether user has admin role
-      if (email.toLowerCase().includes('admin')) {
-        navigate('/admin');
+      const hasAdminAccess = await adminRepository.isAdmin(res.user.id);
+      if (hasAdminAccess) {
+        navigate('/admin', { replace: true });
       } else {
+        await signOut();
         setError('Access denied: This account does not possess administrator privileges.');
       }
     } catch (err: any) {
@@ -47,12 +52,6 @@ export const AdminLoginPage: React.FC = () => {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleQuickDemoAdminLogin = async () => {
-    setIsSubmitting(true);
-    await signIn('admin@galaxycomputers.com', 'adminPass123!');
-    navigate('/admin');
   };
 
   return (
@@ -79,11 +78,12 @@ export const AdminLoginPage: React.FC = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="Admin Email Address"
-              type="email"
-              placeholder="admin@galaxycomputers.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              label="Admin Username or Email"
+              type="text"
+              placeholder="galaxy_computers"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
               required
             />
 
@@ -93,6 +93,7 @@ export const AdminLoginPage: React.FC = () => {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               required
             />
 
@@ -109,26 +110,10 @@ export const AdminLoginPage: React.FC = () => {
             </div>
           </form>
 
-          {/* Testing / Demo Quick Sign In Button */}
-          <div className="pt-6 border-t border-slate-100 text-center space-y-3">
-            <p className="text-[11px] text-slate-400">
-              Testing Environment Mode
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleQuickDemoAdminLogin}
-              className="w-full border-amber-300 bg-amber-50/60 hover:bg-amber-100 text-amber-900 text-xs font-semibold"
-              leftIcon={<KeyRound className="w-4 h-4 text-amber-600" />}
-            >
-              Sign In as Demo Admin
-            </Button>
-          </div>
-
-          <div className="text-center pt-2">
+          <div className="text-center pt-2 border-t border-slate-100">
             <Link
               to="/"
-              className="inline-flex items-center text-xs text-slate-500 hover:text-slate-800"
+              className="inline-flex items-center text-xs text-slate-500 hover:text-slate-800 pt-2"
             >
               <ArrowLeft className="w-3.5 h-3.5 mr-1" />
               Return to Public Storefront
