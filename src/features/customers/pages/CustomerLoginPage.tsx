@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/AuthContext';
-import { customerAccessRepository } from '@/lib/database/repositories';
-import { authService } from '@/lib/auth/authService';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { Lock, UserCheck, ShieldCheck } from 'lucide-react';
+import { Lock, UserCheck, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export const CustomerLoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -13,6 +11,7 @@ export const CustomerLoginPage: React.FC = () => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { signIn, signUp, user } = useAuth();
@@ -28,6 +27,7 @@ export const CustomerLoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setInfoMessage('');
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
@@ -47,24 +47,20 @@ export const CustomerLoginPage: React.FC = () => {
           setError(res.error || 'Failed to register account.');
           return;
         }
+        if (res.needsEmailConfirmation) {
+          setInfoMessage(
+            'Account created! Please check your email and click the confirmation link before signing in.'
+          );
+          setIsRegistering(false);
+          setPassword('');
+          return;
+        }
       } else {
         const res = await signIn(trimmedEmail, password);
         if (!res.success) {
           setError(res.error || 'Invalid credentials or login failed.');
           return;
         }
-      }
-
-      // Ensure a pending authorization request appears in Admin -> Price Authorizations
-      const currentUser = await authService.getCurrentUser();
-      if (currentUser?.id) {
-        await customerAccessRepository.requestAccess(
-          trimmedEmail,
-          currentUser.id,
-          displayName.trim()
-            ? `Client registration: ${displayName.trim()}`
-            : 'Requested via Client Portal login'
-        );
       }
 
       navigate('/customer/account', { replace: true });
@@ -77,6 +73,7 @@ export const CustomerLoginPage: React.FC = () => {
 
   const handleQuickDemoLogin = async (authorized: boolean) => {
     setError('');
+    setInfoMessage('');
     setIsSubmitting(true);
     try {
       const demoEmail = authorized ? 'anil.shah@shippingcompany.in' : 'newclient@gandhidham.in';
@@ -113,6 +110,13 @@ export const CustomerLoginPage: React.FC = () => {
           {error && (
             <div className="p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200">
               {error}
+            </div>
+          )}
+
+          {infoMessage && (
+            <div className="p-3 bg-emerald-50 text-emerald-800 text-xs rounded-xl border border-emerald-200 flex items-start space-x-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+              <span>{infoMessage}</span>
             </div>
           )}
 
@@ -163,6 +167,7 @@ export const CustomerLoginPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setError('');
+                setInfoMessage('');
                 setIsRegistering(!isRegistering);
               }}
               className="text-xs text-brand-600 hover:text-brand-700 font-semibold"

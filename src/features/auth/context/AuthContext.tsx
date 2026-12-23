@@ -9,7 +9,7 @@ interface AuthContextType {
   isAuthorizedCustomer: boolean;
   isLoading: boolean;
   signIn: (email: string, password?: string) => Promise<{ success: boolean; user?: AuthUser; error?: string }>;
-  signUp: (email: string, password?: string, displayName?: string) => Promise<{ success: boolean; error?: string }>;
+  signUp: (email: string, password?: string, displayName?: string) => Promise<{ success: boolean; needsEmailConfirmation?: boolean; error?: string }>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
   signOut: () => Promise<void>;
   refreshPermissions: () => Promise<void>;
@@ -94,10 +94,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(false);
       return { success: false, error: result.error };
     }
+    if (result.needsEmailConfirmation) {
+      setIsLoading(false);
+      return { success: true, needsEmailConfirmation: true };
+    }
     setUser(result.user);
     await checkPermissions(result.user);
     setIsLoading(false);
-    return { success: true, user: result.user };
+    return { success: true };
   };
 
   const changePassword = async (currentPassword: string, newPassword: string) => {

@@ -37,12 +37,12 @@ export class SupabaseAuthService implements IAuthService {
     };
   }
 
-  async signUp(email: string, password?: string, displayName?: string): Promise<{ user: AuthUser | null; error?: string }> {
+  async signUp(email: string, password?: string, displayName?: string): Promise<{ user: AuthUser | null; needsEmailConfirmation?: boolean; error?: string }> {
     if (!isSupabaseConfigured) throw new Error('Supabase Auth is not configured.');
     if (!password) {
       const { error } = await supabase.auth.signInWithOtp({ email });
       if (error) return { user: null, error: error.message };
-      return { user: { id: '', email, displayName } };
+      return { user: null, needsEmailConfirmation: true };
     }
 
     const { data, error } = await supabase.auth.signUp({
@@ -55,6 +55,11 @@ export class SupabaseAuthService implements IAuthService {
 
     if (error || !data.user) {
       return { user: null, error: error?.message || 'Registration failed' };
+    }
+
+    // If Supabase requires email confirmation, data.session is null until verified
+    if (!data.session) {
+      return { user: null, needsEmailConfirmation: true };
     }
 
     return {
